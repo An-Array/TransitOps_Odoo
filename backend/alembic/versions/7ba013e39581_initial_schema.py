@@ -1,8 +1,8 @@
-"""Initial migration
+"""initial_schema
 
-Revision ID: c1a692e2b82c
+Revision ID: 7ba013e39581
 Revises: 
-Create Date: 2026-07-12 09:42:22.354049
+Create Date: 2026-07-12 11:55:36.335385
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'c1a692e2b82c'
+revision: str = '7ba013e39581'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -97,6 +97,7 @@ def upgrade() -> None:
     sa.Column('driver_id', sa.Integer(), nullable=False),
     sa.Column('cargo_weight', sa.Float(), nullable=False),
     sa.Column('planned_distance', sa.Float(), nullable=False),
+    sa.Column('revenue', sa.Float(), nullable=False),
     sa.Column('status', sa.Enum('DRAFT', 'DISPATCHED', 'COMPLETED', 'CANCELLED', name='tripstatus'), nullable=False),
     sa.ForeignKeyConstraint(['driver_id'], ['drivers.id'], ),
     sa.ForeignKeyConstraint(['vehicle_id'], ['vehicles.id'], ),

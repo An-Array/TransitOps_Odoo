@@ -8,15 +8,13 @@ class TripCRUD:
         return db.get(Trip, trip_id)
 
     @staticmethod
-    def create(db: Session, trip: Trip) -> Trip:
-        db.add(trip)
-        return trip
+    def create(db: Session, db_trip: Trip) -> Trip:
+        db.add(db_trip)
+        db.commit()
+        db.refresh(db_trip)
+        return db_trip
 
     @staticmethod
     def get_all_with_relations(db: Session) -> list[Trip]:
-        """Fetches all trips while eagerly loading linked vehicle and driver records."""
-        statement = select(Trip).options(
-            joinedload(Trip.vehicle),
-            joinedload(Trip.driver)
-        )
+        statement = select(Trip).options(joinedload(Trip.vehicle), joinedload(Trip.driver))
         return list(db.execute(statement).scalars().all())

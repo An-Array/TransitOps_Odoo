@@ -11,7 +11,7 @@ api_router = APIRouter(prefix="/api/v1")
 
 # Global access routes (Auth & Identity Management Profiles)
 api_router.include_router(auth_router)
-api_router.include_router(users_router)
+api_router.include_router(users_router, prefix="/users")
 
 # Core asset registries and transactional dispatch lifecycle management
 api_router.include_router(vehicles_router, prefix="/vehicles")
