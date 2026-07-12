@@ -4,9 +4,16 @@ from app.core.database import get_db
 from app.core.enums import UserRole
 from app.core.dependencies import require_role
 from app.modules.maintenance.schemas import MaintenanceLogCreate, MaintenanceLogResponse
-from app.modules.maintenance.services import MaintenanceService
+from app.modules.maintenance.services import MaintenanceService, MaintenanceLog
 
 router = APIRouter(tags=["Maintenance Upkeep"])
+
+@router.get("/", response_model=list[MaintenanceLogResponse])
+def get_maintenance_logs(
+    db: Session = Depends(get_db),
+    current_user = Depends(require_role(UserRole.FLEET_MANAGER))):
+    # Fetch all logs, or filter by is_closed=False if you only want active ones
+    return db.query(MaintenanceLog).filter(MaintenanceLog.is_closed == False).all()
 
 @router.post("/", response_model=MaintenanceLogResponse, status_code=status.HTTP_201_CREATED)
 def book_maintenance(

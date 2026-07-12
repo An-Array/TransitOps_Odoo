@@ -21,7 +21,7 @@ def register_driver(
 @router.get("/", response_model=list[DriverResponse])
 def list_drivers(
     db: Session = Depends(get_db),
-    current_user = Depends(require_role(UserRole.SAFETY_OFFICER, UserRole.DISPATCHER))
+    current_user = Depends(require_role(UserRole.SAFETY_OFFICER, UserRole.DISPATCHER, UserRole.FLEET_MANAGER))
 ):
     """Direct lookup bypass to the CRUD layer for standard list queries."""
     return DriverCRUD.get_all(db)
