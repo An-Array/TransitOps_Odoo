@@ -1,0 +1,13 @@
+# Environments
+.venv/
+env/
+
+# Secrets (CRITICAL)
+.env
+*.pem
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
