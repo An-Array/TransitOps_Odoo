@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { useTripActions } from '@/features/trips/api';
 import { useState } from 'react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const Route = createFileRoute('/_protected/trips')({
   component: TripsExecutionHub,
@@ -95,57 +96,97 @@ function TripsExecutionHub() {
     queryFn: () => apiClient.get('/trips/').then(res => res.data) 
   });
 
-  return (
-    <div className="space-y-8 max-w-6xl mx-auto">
-      <div>
-        <h2 className="text-3xl font-bold tracking-tight">Dispatch Center</h2>
-        <p className="text-muted-foreground">Assign available drivers and vehicles to new routes.</p>
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+
+  const filteredTrips = trips?.filter((trip: Trip) => {
+    const matchesSearch = trip.source.toLowerCase().includes(search.toLowerCase()) || 
+                          trip.destination.toLowerCase().includes(search.toLowerCase());
+    const matchesStatus = statusFilter === "All" || trip.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+return (
+    <div className="space-y-8 max-w-7xl mx-auto p-4">
+      <div className="flex justify-between items-end border-b border-border pb-4">
+        <div>
+          <h2 className="text-2xl font-semibold tracking-tight">4. Dispatch Center</h2>
+          <p className="text-muted-foreground text-sm">Assign available drivers and vehicles to new routes.</p>
+        </div>
       </div>
       
       <DispatchForm />
 
-      <div className="rounded-md border border-border bg-card mt-8">
-        <Table>
-          <TableHeader>
-            <TableRow className="bg-muted/50">
-              <TableHead>Route</TableHead>
-              <TableHead>Asset IDs</TableHead>
-              <TableHead className="text-right">Weight / Dist</TableHead>
-              <TableHead className="text-center">Status</TableHead>
-              <TableHead className="text-right">Actions</TableHead> {/* NEW COLUMN */}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {trips?.map((trip: Trip) => (
-              <TableRow key={trip.id}>
-                <TableCell className="font-medium">{trip.source} → {trip.destination}</TableCell>
-                <TableCell className="text-muted-foreground">V-{trip.vehicle_id} | D-{trip.driver_id}</TableCell>
-                <TableCell className="text-right text-muted-foreground">
-                  {trip.cargo_weight}kg / {trip.planned_distance}km
-                </TableCell>
-                <TableCell className="text-center">
-                   <Badge variant={
-                     trip.status === 'Completed' ? 'default' : 
-                     trip.status === 'Cancelled' ? 'destructive' : 
-                     trip.status === 'Draft' ? 'outline' : 'secondary'
-                   }>
-                     {trip.status}
-                   </Badge>
-                </TableCell>
-                <TableCell className="text-right">
-                  {/* NEW ACTION COMPONENT */}
-                  <TripActionButtons trip={trip} /> 
-                </TableCell>
+      <div className="pt-8 space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
+            Active & Historical Routes
+          </h3>
+          
+          {/* SEARCH AND FILTERS */}
+          <div className="flex gap-4">
+            <Input 
+              placeholder="Search locations..." 
+              className="w-64 bg-transparent border-muted-foreground/30 h-9 text-sm"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <Select value={statusFilter} onValueChange={(val) => setStatusFilter(val || "All")}>
+              <SelectTrigger className="w-40 bg-transparent border-muted-foreground/30 h-9 text-sm">
+                <SelectValue placeholder="Status: All" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="All">All Statuses</SelectItem>
+                <SelectItem value="Draft">Draft</SelectItem>
+                <SelectItem value="Dispatched">Dispatched</SelectItem>
+                <SelectItem value="Completed">Completed</SelectItem>
+                <SelectItem value="Cancelled">Cancelled</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <div className="border border-muted-foreground/20 rounded-md bg-transparent overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow className="border-muted-foreground/20 hover:bg-transparent">
+                <TableHead className="text-xs uppercase text-muted-foreground">Route</TableHead>
+                <TableHead className="text-xs uppercase text-muted-foreground">Asset IDs</TableHead>
+                <TableHead className="text-right text-xs uppercase text-muted-foreground">Weight / Dist</TableHead>
+                <TableHead className="text-center text-xs uppercase text-muted-foreground">Status</TableHead>
+                <TableHead className="text-right text-xs uppercase text-muted-foreground">Actions</TableHead>
               </TableRow>
-            ))}
-            
-            {trips?.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">No trips found.</TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {filteredTrips?.map((trip: Trip) => (
+                <TableRow key={trip.id} className="border-muted-foreground/20 hover:bg-muted/10">
+                  <TableCell className="font-medium">{trip.source} → {trip.destination}</TableCell>
+                  <TableCell className="text-muted-foreground">V-{trip.vehicle_id} | D-{trip.driver_id}</TableCell>
+                  <TableCell className="text-right text-muted-foreground">
+                    {trip.cargo_weight}kg / {trip.planned_distance}km
+                  </TableCell>
+                  <TableCell className="text-center">
+                     <Badge variant={
+                       trip.status === 'Completed' ? 'default' : 
+                       trip.status === 'Cancelled' ? 'destructive' : 
+                       trip.status === 'Draft' ? 'outline' : 'secondary'
+                     }>
+                       {trip.status}
+                     </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <TripActionButtons trip={trip} /> 
+                  </TableCell>
+                </TableRow>
+              ))}
+              
+              {filteredTrips?.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">No trips found matching criteria.</TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </div>
     </div>
   );

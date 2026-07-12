@@ -13,10 +13,12 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as ProtectedIndexRouteImport } from './routes/_protected/index'
 import { Route as ProtectedTripsRouteImport } from './routes/_protected/trips'
+import { Route as ProtectedSettingsRouteImport } from './routes/_protected/settings'
 import { Route as ProtectedMaintenanceRouteImport } from './routes/_protected/maintenance'
 import { Route as ProtectedFleetRouteImport } from './routes/_protected/fleet'
 import { Route as ProtectedFinancialsRouteImport } from './routes/_protected/financials'
 import { Route as ProtectedDriversRouteImport } from './routes/_protected/drivers'
+import { Route as ProtectedAnalyticsRouteImport } from './routes/_protected/analytics'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -35,6 +37,11 @@ const ProtectedIndexRoute = ProtectedIndexRouteImport.update({
 const ProtectedTripsRoute = ProtectedTripsRouteImport.update({
   id: '/trips',
   path: '/trips',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedSettingsRoute = ProtectedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => ProtectedRoute,
 } as any)
 const ProtectedMaintenanceRoute = ProtectedMaintenanceRouteImport.update({
@@ -57,22 +64,31 @@ const ProtectedDriversRoute = ProtectedDriversRouteImport.update({
   path: '/drivers',
   getParentRoute: () => ProtectedRoute,
 } as any)
+const ProtectedAnalyticsRoute = ProtectedAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => ProtectedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof ProtectedIndexRoute
   '/login': typeof LoginRoute
+  '/analytics': typeof ProtectedAnalyticsRoute
   '/drivers': typeof ProtectedDriversRoute
   '/financials': typeof ProtectedFinancialsRoute
   '/fleet': typeof ProtectedFleetRoute
   '/maintenance': typeof ProtectedMaintenanceRoute
+  '/settings': typeof ProtectedSettingsRoute
   '/trips': typeof ProtectedTripsRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
+  '/analytics': typeof ProtectedAnalyticsRoute
   '/drivers': typeof ProtectedDriversRoute
   '/financials': typeof ProtectedFinancialsRoute
   '/fleet': typeof ProtectedFleetRoute
   '/maintenance': typeof ProtectedMaintenanceRoute
+  '/settings': typeof ProtectedSettingsRoute
   '/trips': typeof ProtectedTripsRoute
   '/': typeof ProtectedIndexRoute
 }
@@ -80,10 +96,12 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_protected': typeof ProtectedRouteWithChildren
   '/login': typeof LoginRoute
+  '/_protected/analytics': typeof ProtectedAnalyticsRoute
   '/_protected/drivers': typeof ProtectedDriversRoute
   '/_protected/financials': typeof ProtectedFinancialsRoute
   '/_protected/fleet': typeof ProtectedFleetRoute
   '/_protected/maintenance': typeof ProtectedMaintenanceRoute
+  '/_protected/settings': typeof ProtectedSettingsRoute
   '/_protected/trips': typeof ProtectedTripsRoute
   '/_protected/': typeof ProtectedIndexRoute
 }
@@ -92,28 +110,34 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/analytics'
     | '/drivers'
     | '/financials'
     | '/fleet'
     | '/maintenance'
+    | '/settings'
     | '/trips'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
+    | '/analytics'
     | '/drivers'
     | '/financials'
     | '/fleet'
     | '/maintenance'
+    | '/settings'
     | '/trips'
     | '/'
   id:
     | '__root__'
     | '/_protected'
     | '/login'
+    | '/_protected/analytics'
     | '/_protected/drivers'
     | '/_protected/financials'
     | '/_protected/fleet'
     | '/_protected/maintenance'
+    | '/_protected/settings'
     | '/_protected/trips'
     | '/_protected/'
   fileRoutesById: FileRoutesById
@@ -153,6 +177,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedTripsRouteImport
       parentRoute: typeof ProtectedRoute
     }
+    '/_protected/settings': {
+      id: '/_protected/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof ProtectedSettingsRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
     '/_protected/maintenance': {
       id: '/_protected/maintenance'
       path: '/maintenance'
@@ -181,23 +212,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedDriversRouteImport
       parentRoute: typeof ProtectedRoute
     }
+    '/_protected/analytics': {
+      id: '/_protected/analytics'
+      path: '/analytics'
+      fullPath: '/analytics'
+      preLoaderRoute: typeof ProtectedAnalyticsRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
   }
 }
 
 interface ProtectedRouteChildren {
+  ProtectedAnalyticsRoute: typeof ProtectedAnalyticsRoute
   ProtectedDriversRoute: typeof ProtectedDriversRoute
   ProtectedFinancialsRoute: typeof ProtectedFinancialsRoute
   ProtectedFleetRoute: typeof ProtectedFleetRoute
   ProtectedMaintenanceRoute: typeof ProtectedMaintenanceRoute
+  ProtectedSettingsRoute: typeof ProtectedSettingsRoute
   ProtectedTripsRoute: typeof ProtectedTripsRoute
   ProtectedIndexRoute: typeof ProtectedIndexRoute
 }
 
 const ProtectedRouteChildren: ProtectedRouteChildren = {
+  ProtectedAnalyticsRoute: ProtectedAnalyticsRoute,
   ProtectedDriversRoute: ProtectedDriversRoute,
   ProtectedFinancialsRoute: ProtectedFinancialsRoute,
   ProtectedFleetRoute: ProtectedFleetRoute,
   ProtectedMaintenanceRoute: ProtectedMaintenanceRoute,
+  ProtectedSettingsRoute: ProtectedSettingsRoute,
   ProtectedTripsRoute: ProtectedTripsRoute,
   ProtectedIndexRoute: ProtectedIndexRoute,
 }

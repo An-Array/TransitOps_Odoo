@@ -1,5 +1,5 @@
 from datetime import date
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from app.core.enums import ExpenseType
 
 class FuelLogCreate(BaseModel):

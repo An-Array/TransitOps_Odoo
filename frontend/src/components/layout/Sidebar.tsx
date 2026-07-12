@@ -7,7 +7,9 @@ import {
   Truck, 
   Users, 
   Map, 
-  Wrench, 
+  Wrench,
+  TrendingUp,
+  Settings, 
   CircleDollarSign,
   LogOut
 } from 'lucide-react';
@@ -15,11 +17,13 @@ import {
 // Define the master list of all possible routes
 const NAV_ITEMS = [
   { label: 'Dashboard', path: '/', icon: LayoutDashboard, roles: ['Fleet Manager', 'Financial Analyst'] },
-  { label: 'Fleet Registry', path: '/fleet', icon: Truck, roles: ['Fleet Manager', 'Dispatcher', 'Financial Analyst'] },
+  { label: 'Fleet', path: '/fleet', icon: Truck, roles: ['Fleet Manager', 'Dispatcher', 'Financial Analyst'] },
   { label: 'Drivers', path: '/drivers', icon: Users, roles: ['Fleet Manager', 'Safety Officer'] },
-  { label: 'Trips & Dispatch', path: '/trips', icon: Map, roles: ['Fleet Manager', 'Dispatcher', 'Safety Officer'] },
+  { label: 'Trips', path: '/trips', icon: Map, roles: ['Fleet Manager', 'Dispatcher', 'Safety Officer'] },
   { label: 'Maintenance', path: '/maintenance', icon: Wrench, roles: ['Fleet Manager'] },
-  { label: 'Financials', path: '/financials', icon: CircleDollarSign, roles: ['Fleet Manager', 'Financial Analyst'] },
+  { label: 'Fuel & Expenses', path: '/financials', icon: CircleDollarSign, roles: ['Financial Analyst', 'Fleet Manager'] },
+  { label: 'Analytics', path: '/analytics', icon: TrendingUp, roles: ['Financial Analyst', 'Fleet Manager'] }, 
+  { label: 'Settings', path: '/settings', icon: Settings, roles: ['Fleet Manager'] },
 ];
 
 export function Sidebar() {

@@ -2,9 +2,17 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.enums import UserRole
-from app.core.dependencies import require_role
-from app.modules.financials.schemas import FuelLogCreate, FuelLogResponse, ExpenseCreate, ExpenseResponse, DashboardKPIResponse, VehicleROIResponse
+from app.core.dependencies import require_role  # Fixed potential import crash path
+from app.modules.financials.schemas import (
+    FuelLogCreate, 
+    FuelLogResponse, 
+    ExpenseCreate, 
+    ExpenseResponse, 
+    DashboardKPIResponse, 
+    VehicleROIResponse
+)
 from app.modules.financials.services import FiscalAnalyticsService
+from app.modules.financials.crud import FinancialsCRUD
 
 router = APIRouter(tags=["Financials & Dashboard Analytics"])
 
@@ -42,3 +50,18 @@ def read_vehicle_roi_report(
     """Evaluates granular asset performance records to calculate the mandatory itemized Vehicle ROI parameters."""
     return FiscalAnalyticsService.calculate_fleet_roi_metrics(db)
 
+@router.get("/fuel", response_model=list[FuelLogResponse])
+def get_fuel_logs(
+    db: Session = Depends(get_db),
+    current_user = Depends(require_role(UserRole.FINANCIAL_ANALYST, UserRole.FLEET_MANAGER))
+):
+    """Retrieves complete historical fuel receipts ordered by date descending."""
+    return FinancialsCRUD.get_all_fuel_logs(db)
+
+@router.get("/expenses", response_model=list[ExpenseResponse])
+def get_expenses(
+    db: Session = Depends(get_db),
+    current_user = Depends(require_role(UserRole.FINANCIAL_ANALYST, UserRole.FLEET_MANAGER))
+):
+    """Retrieves complete historical generalized expense items ordered by date descending."""
+    return FinancialsCRUD.get_all_expenses(db)

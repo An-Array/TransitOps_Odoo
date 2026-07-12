@@ -20,6 +20,12 @@ const handleUnauthorized = (error: DefaultError) => {
 }
 
 const queryClient = new QueryClient({
+  defaultOptions:{
+    queries: {
+      staleTime: 0,
+      refetchOnWindowFocus:true,
+    }
+  },
   queryCache: new QueryCache({
     onError: handleUnauthorized,
   }),
